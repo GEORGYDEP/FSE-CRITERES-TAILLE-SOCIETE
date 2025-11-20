@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Inspecteur des Entreprises - ISTLM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .dossier {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transform: rotate(-2deg);
+            transition: all 0.3s ease;
+        }
+
+        .dossier:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .tiroir {
+            background: linear-gradient(145deg, #ffffff 0%, #f8f8f8 100%);
+            border: 4px dashed #ccc;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 140px;
+        }
+
+        .tiroir:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .tiroir.active {
+            border-color: #4CAF50;
+            background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+
+        .tiroir.error {
+            border-color: #f44336;
+            background: linear-gradient(145deg, #ffebee 0%, #ffcdd2 100%);
+        }
+
+        .jauge-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 30px;
+            position: relative;
+        }
+
+        .jauge-fill {
+            height: 100%;
+            transition: width 0.5s ease, background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .jauge-ok {
+            background: linear-gradient(90deg, #4CAF50 0%, #66BB6A 100%);
+        }
+
+        .jauge-depasse {
+            background: linear-gradient(90deg, #f44336 0%, #ef5350 100%);
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .feedback-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-modal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-7xl mx-auto">
+        <!-- Crédit en haut et en bas -->
+        <div class="text-center text-white text-sm mb-4 font-semibold">
+            Ce jeu a été réalisé pour les élèves de l'Institut Saint-Luc de Frameries par Mr Depret
+        </div>
+
+        <!-- Écran d'accueil -->
+        <div id="welcomeScreen" class="bg-white rounded-3xl shadow-2xl p-12 text-center">
+            <div class="mb-8">
+                <i class="fas fa-briefcase text-8xl text-purple-600 mb-4"></i>
+                <h1 class="text-5xl font-bold text-gray-800 mb-4">L'Inspecteur des Entreprises</h1>
+                <p class="text-xl text-gray-600 mb-2">Classification selon la taille</p>
+                <p class="text-lg text-gray-500">Institut Saint-Luc de Frameries</p>
+            </div>
+
+            <div class="max-w-md mx-auto mb-8">
+                <div class="bg-purple-50 border-l-4 border-purple-500 p-6 mb-6 rounded-lg">
+                    <h3 class="font-bold text-lg mb-3 text-purple-900">🎯 Objectifs du jeu :</h3>
+                    <ul class="text-left text-gray-700 space-y-2">
+                        <li>✓ Analyser 25 entreprises différentes</li>
+                        <li>✓ Identifier les critères de classification</li>
+                        <li>✓ Classer correctement : Micro / PE / GE</li>
+                        <li>✓ Progresser par niveaux de difficulté</li>
+                    </ul>
+                </div>
+
+                <label class="block text-left text-gray-700 font-semibold mb-2">
+                    Votre adresse email ISTLM :
+                </label>
+                <input 
+                    type="email" 
+                    id="emailInput" 
+                    placeholder="prenom.nom@istlm.org"
+                    class="w-full p-4 border-2 border-gray-300 rounded-lg mb-2 text-lg focus:border-purple-500 focus:outline-none"
+                >
+                <p class="text-sm text-gray-500 mb-6">Format requis : prenom.nom@istlm.org</p>
+                
+                <button onclick="startGame()" class="btn-primary w-full text-xl">
+                    <i class="fas fa-play mr-2"></i> Commencer l'enquête
+                </button>
+            </div>
+        </div>
+
+        <!-- Écran de jeu -->
+        <div id="gameScreen" class="hidden">
+            <!-- Header avec score et niveau -->
+            <div class="bg-white rounded-3xl shadow-2xl p-6 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <span class="level-badge">
+                            <i class="fas fa-layer-group mr-2"></i>Niveau <span id="currentLevel">1</span>
+                        </span>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-600">
+                            Entreprise <span id="currentCompanyNum">1</span> / 25
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-user mr-2"></i><span id="displayEmail"></span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-4xl font-bold text-green-600">
+                            <i class="fas fa-star mr-2"></i><span id="score">0</span>
+                        </div>
+                        <div class="text-sm text-gray-500">points</div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div id="progressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Dossier de l'entreprise -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2">
+                    <div class="dossier p-8">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-folder-open text-6xl text-amber-600 mr-4"></i>
+                            <div>
+                                <h2 class="text-3xl font-bold text-gray-800" id="companyName">Entreprise A</h2>
+                                <p class="text-gray-500">Dossier d'analyse</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Critère 1 : Travailleurs -->
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-semibold text-gray-700">
+                                        <i class="fas fa-users text-blue-500 mr-2"></i>Nombre de travailleurs
+                                    </span>
+                                    <span class="font-bold text-2xl" id="workers">50</span>
+                                </div>
+                                <div class="jauge-container">
+                                    <div id="workersGauge" class="jauge-fill jauge-ok" style="width: 50%">
+                                        Seuil : 50 (PE) / 10 (Micro)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Critère 2 : Chiffre d'affaires -->
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-semibold text-gray-700">
+                                        <i class="fas fa-euro-sign text-green-500 mr-2"></i>Chiffre d'affaires (HT)
+                                    </span>
+                                    <span class="font-bold text-2xl" id="revenue">5.000.000 €</span>
+                                </div>
+                                <div class="jauge-container">
+                                    <div id="revenueGauge" class="jauge-fill jauge-ok" style="width: 50%">
+                                        Seuil : 11.250.000€ (PE) / 900.000€ (Micro)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Critère 3 : Total du bilan -->
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-semibold text-gray-700">
+                                        <i class="fas fa-balance-scale text-purple-500 mr-2"></i>Total du bilan
+                                    </span>
+                                    <span class="font-bold text-2xl" id="balance">3.000.000 €</span>
+                                </div>
+                                <div class="jauge-container">
+                                    <div id="balanceGauge" class="jauge-fill jauge-ok" style="width: 50%">
+                                        Seuil : 6.000.000€ (PE) / 450.000€ (Micro)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cotation en bourse -->
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-lg p-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold text-gray-700">
+                                        <i class="fas fa-chart-line text-amber-600 mr-2"></i>Cotée en Bourse ?
+                                    </span>
+                                    <span class="font-bold text-xl" id="stockMarket">NON</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-2">
+                                    ⚠️ Si OUI → automatiquement Grande Entreprise
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Rappel des règles -->
+                        <div class="mt-6 bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                            <h4 class="font-bold text-blue-900 mb-2">📋 Règles de classification :</h4>
+                            <ul class="text-sm text-blue-800 space-y-1">
+                                <li>• <strong>Microsociété</strong> : 0 ou 1 critère dépassé (seuils micro)</li>
+                                <li>• <strong>Petite Entreprise</strong> : 0 ou 1 critère dépassé (seuils PE)</li>
+                                <li>• <strong>Grande Entreprise</strong> : 2 ou 3 critères dépassés OU cotée en bourse</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tiroirs de classement -->
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-bold text-white mb-4 text-center">
+                        <i class="fas fa-archive mr-2"></i>Classez l'entreprise
+                    </h3>
+
+                    <div class="tiroir" onclick="classifyCompany('micro')">
+                        <div class="p-6 text-center">
+                            <i class="fas fa-store text-5xl text-blue-500 mb-3"></i>
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Microsociété</h4>
+                            <p class="text-sm text-gray-600">0 ou 1 critère dépassé</p>
+                            <p class="text-xs text-gray-500 mt-2">(seuils : 10 / 900k€ / 450k€)</p>
+                        </div>
+                    </div>
+
+                    <div class="tiroir" onclick="classifyCompany('pe')">
+                        <div class="p-6 text-center">
+                            <i class="fas fa-building text-5xl text-green-500 mb-3"></i>
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Petite Entreprise</h4>
+                            <p class="text-sm text-gray-600">0 ou 1 critère dépassé</p>
+                            <p class="text-xs text-gray-500 mt-2">(seuils : 50 / 11.25M€ / 6M€)</p>
+                        </div>
+                    </div>
+
+                    <div class="tiroir" onclick="classifyCompany('ge')">
+                        <div class="p-6 text-center">
+                            <i class="fas fa-city text-5xl text-purple-500 mb-3"></i>
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Grande Entreprise</h4>
+                            <p class="text-sm text-gray-600">2+ critères dépassés</p>
+                            <p class="text-xs text-gray-500 mt-2">OU cotée en bourse</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Écran de résultats -->
+        <div id="resultsScreen" class="hidden bg-white rounded-3xl shadow-2xl p-12">
+            <div class="text-center mb-8">
+                <i class="fas fa-trophy text-8xl text-yellow-500 mb-4"></i>
+                <h2 class="text-5xl font-bold text-gray-800 mb-4">Enquête terminée !</h2>
+                <div class="text-3xl font-bold text-purple-600 mb-2">
+                    Score final : <span id="finalScore">0</span> / 25
+                </div>
+                <div class="text-xl text-gray-600" id="finalEmail"></div>
+            </div>
+
+            <div class="max-w-4xl mx-auto mb-8">
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="bg-green-50 border-2 border-green-500 rounded-lg p-6 text-center">
+                        <div class="text-4xl font-bold text-green-600" id="correctCount">0</div>
+                        <div class="text-gray-600 mt-2">Réponses correctes</div>
+                    </div>
+                    <div class="bg-red-50 border-2 border-red-500 rounded-lg p-6 text-center">
+                        <div class="text-4xl font-bold text-red-600" id="wrongCount">0</div>
+                        <div class="text-gray-600 mt-2">Erreurs</div>
+                    </div>
+                    <div class="bg-blue-50 border-2 border-blue-500 rounded-lg p-6 text-center">
+                        <div class="text-4xl font-bold text-blue-600" id="percentageScore">0%</div>
+                        <div class="text-gray-600 mt-2">Réussite</div>
+                    </div>
+                </div>
+
+                <!-- Tableau récapitulatif des réponses -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-list-check mr-2"></i>Vos réponses
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" id="answersTable">
+                            <thead>
+                                <tr class="bg-purple-100">
+                                    <th class="p-3 text-left font-bold">Entreprise</th>
+                                    <th class="p-3 text-center font-bold">Travailleurs</th>
+                                    <th class="p-3 text-center font-bold">CA (€)</th>
+                                    <th class="p-3 text-center font-bold">Bilan (€)</th>
+                                    <th class="p-3 text-center font-bold">Bourse</th>
+                                    <th class="p-3 text-center font-bold">Votre réponse</th>
+                                    <th class="p-3 text-center font-bold">Résultat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="answersTableBody">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center no-print">
+                    <button onclick="window.print()" class="btn-primary">
+                        <i class="fas fa-print mr-2"></i>Imprimer mes résultats
+                    </button>
+                    <button onclick="restartGame()" class="bg-gray-600 text-white px-8 py-4 rounded-full font-bold hover:bg-gray-700 transition">
+                        <i class="fas fa-redo mr-2"></i>Recommencer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de feedback -->
+        <div class="overlay" id="overlay"></div>
+        <div class="feedback-modal" id="feedbackModal">
+            <div class="text-center">
+                <i id="feedbackIcon" class="fas fa-check-circle text-8xl mb-4"></i>
+                <h3 id="feedbackTitle" class="text-3xl font-bold mb-4"></h3>
+                <p id="feedbackText" class="text-xl text-gray-600 mb-6"></p>
+                <button onclick="nextCompany()" class="btn-primary">
+                    <i class="fas fa-arrow-right mr-2"></i>Entreprise suivante
+                </button>
+            </div>
+        </div>
+
+        <!-- Crédit en bas -->
+        <div class="text-center text-white text-sm mt-8 font-semibold no-print">
+            Ce jeu a été réalisé pour les élèves de l'Institut Saint-Luc de Frameries par Mr Depret
+        </div>
+
+        <!-- Version imprimable uniquement -->
+        <div class="print-only">
+            <div class="text-center mt-8 text-gray-600">
+                <p>Ce jeu a été réalisé pour les élèves de l'Institut Saint-Luc de Frameries par Mr Depret</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
