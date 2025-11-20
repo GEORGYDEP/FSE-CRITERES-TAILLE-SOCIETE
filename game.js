@@ -191,7 +191,7 @@ const companies = [
         revenue: 1250000,
         balance: 450001,
         stockMarket: false,
-        correct: "micro",
+        correct: "pe",
         level: 3
     },
     {
