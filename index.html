@@ -7,8 +7,22 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Space+Mono&display=swap');
+
+        :root {
+            --bg: #0f1117;
+            --bg2: #1a1a2e;
+            --bg3: #111;
+            --card: #1e1e30;
+            --accent: #22d68a;
+            --orange: #ff8a3d;
+            --text: #eee;
+            --text2: #999;
+            --text3: #666;
+            --border: #333;
+            --radius: 12px;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -136,38 +150,60 @@
         }
 
         @media print {
-            body {
-                background: white;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
+            body { background: white; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
         }
 
-        .print-only {
-            display: none;
-        }
+        .print-only { display: none; }
 
         .pulse {
             animation: pulse 2s infinite;
         }
 
         @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.7;
-            }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ===== TRACKING MODALS STYLES ===== */
+        #emailOverlay, #lbOverlay {
+            font-family: 'Poppins', sans-serif;
         }
     </style>
 </head>
 <body class="p-4">
+    <!-- ===== MODAL EMAIL (TRACKING SPEC) ===== -->
+    <div id="emailOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+      <div style="background:var(--bg2,#1a1a2e);border:1px solid var(--border,#333);border-radius:16px;padding:32px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 40px rgba(0,0,0,0.5);">
+        <div style="font-size:2rem;margin-bottom:12px;">🎓</div>
+        <h2 style="font-size:1.3rem;margin-bottom:4px;color:var(--text,#eee);">Identification</h2>
+        <p style="font-size:0.85rem;color:var(--text2,#999);margin-bottom:20px;">Entre ton adresse email scolaire pour commencer.</p>
+        <input type="email" id="emailInput" placeholder="prenom.nom@eleve.istlm.be"
+          style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border,#333);background:var(--bg3,#111);color:var(--text,#eee);font-size:1rem;outline:none;margin-bottom:12px;font-family:inherit;box-sizing:border-box;"
+          onkeydown="if(event.key==='Enter')validateEmail()">
+        <div id="emailError" style="color:#ff4060;font-size:0.82rem;margin-bottom:12px;min-height:1.2em;"></div>
+        <button id="emailBtn" onclick="validateEmail()"
+          style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent,#22d68a);color:#0f1117;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.2s;">
+          ✅ Vérifier et commencer
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== MODAL CLASSEMENT (TRACKING SPEC) ===== -->
+    <div id="lbOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);" onclick="if(event.target===this)closeLB()">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#1a1a2e);border:1px solid var(--border,#333);border-radius:16px;padding:28px;width:95%;max-width:600px;max-height:85vh;overflow-y:auto;box-shadow:0 0 40px rgba(0,0,0,0.5);">
+        <button onclick="closeLB()" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text2,#999);font-size:1.5rem;cursor:pointer;">✕</button>
+        <div style="display:flex;gap:8px;margin-bottom:20px;">
+          <button id="lbTabApp" onclick="switchLBTab('app')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--accent,#22d68a);background:var(--accent,#22d68a);color:#0f1117;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.85rem;">🏆 Cette application</button>
+          <button id="lbTabGlobal" onclick="switchLBTab('global')" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--orange,#ff8a3d);background:transparent;color:var(--orange,#ff8a3d);font-weight:700;cursor:pointer;font-family:inherit;font-size:0.85rem;">🌍 Classement général</button>
+        </div>
+        <div id="lbContent"><div style="text-align:center;padding:40px;color:var(--text2,#999);">Chargement…</div></div>
+      </div>
+    </div>
+
     <div class="max-w-7xl mx-auto">
-        <!-- Crédit en haut et en bas -->
+        <!-- Crédit en haut -->
         <div class="text-center text-white text-sm mb-4 font-semibold">
             Ce jeu a été réalisé pour les élèves de l'Institut Saint-Luc de Frameries par Mr Depret
         </div>
@@ -181,6 +217,15 @@
                 <p class="text-lg text-gray-500">Institut Saint-Luc de Frameries</p>
             </div>
 
+            <!-- Email + Classe affichés sur l'écran d'accueil -->
+            <div id="welcomeUserInfo" class="hidden mb-6">
+                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 inline-block">
+                    <span class="text-purple-700 font-semibold"><i class="fas fa-user mr-2"></i><span id="welcomeEmail"></span></span>
+                    <span class="text-gray-400 mx-2">|</span>
+                    <span class="text-purple-500"><i class="fas fa-school mr-2"></i><span id="welcomeClasse"></span></span>
+                </div>
+            </div>
+
             <div class="max-w-md mx-auto mb-8">
                 <div class="bg-purple-50 border-l-4 border-purple-500 p-6 mb-6 rounded-lg">
                     <h3 class="font-bold text-lg mb-3 text-purple-900">🎯 Objectifs du jeu :</h3>
@@ -192,20 +237,15 @@
                     </ul>
                 </div>
 
-                <label class="block text-left text-gray-700 font-semibold mb-2">
-                    Votre adresse email ISTLM :
-                </label>
-                <input 
-                    type="email" 
-                    id="emailInput" 
-                    placeholder="prenom.nom@istlm.org"
-                    class="w-full p-4 border-2 border-gray-300 rounded-lg mb-2 text-lg focus:border-purple-500 focus:outline-none"
-                >
-                <p class="text-sm text-gray-500 mb-6">Format requis : prenom.nom@istlm.org</p>
-                
-                <button onclick="startGame()" class="btn-primary w-full text-xl">
+                <button onclick="startGame()" class="btn-primary w-full text-xl" id="startBtn">
                     <i class="fas fa-play mr-2"></i> Commencer l'enquête
                 </button>
+
+                <!-- Boutons classement sur écran d'accueil (TRACKING SPEC) -->
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+                  <button onclick="openLB('app')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--accent,#22d68a);background:transparent;color:var(--accent,#22d68a);font-weight:700;cursor:pointer;font-family:inherit;">🏆 Classement</button>
+                  <button onclick="openLB('global')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--orange,#ff8a3d);background:transparent;color:var(--orange,#ff8a3d);font-weight:700;cursor:pointer;font-family:inherit;">🌍 Général</button>
+                </div>
             </div>
         </div>
 
@@ -232,6 +272,8 @@
                             <i class="fas fa-star mr-2"></i><span id="score">0</span>
                         </div>
                         <div class="text-sm text-gray-500">points</div>
+                        <!-- Badge Timer (TRACKING SPEC) -->
+                        <span id="globalTimer" style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--text2,#999);display:none;">⏱️ 00:00</span>
                     </div>
                 </div>
                 <div class="mt-4 bg-gray-200 rounded-full h-3 overflow-hidden">
@@ -405,19 +447,24 @@
                                 </tr>
                             </thead>
                             <tbody id="answersTableBody">
-                                <!-- Rempli dynamiquement -->
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <div class="flex gap-4 justify-center no-print">
+                <div class="flex gap-4 justify-center no-print flex-wrap">
                     <button onclick="window.print()" class="btn-primary">
                         <i class="fas fa-print mr-2"></i>Imprimer mes résultats
                     </button>
                     <button onclick="restartGame()" class="bg-gray-600 text-white px-8 py-4 rounded-full font-bold hover:bg-gray-700 transition">
                         <i class="fas fa-redo mr-2"></i>Recommencer
                     </button>
+                </div>
+
+                <!-- Boutons classement sur écran de résultats (TRACKING SPEC) -->
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;" class="no-print">
+                  <button onclick="openLB('app')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--accent,#22d68a);background:transparent;color:var(--accent,#22d68a);font-weight:700;cursor:pointer;font-family:inherit;">🏆 Classement</button>
+                  <button onclick="openLB('global')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--orange,#ff8a3d);background:transparent;color:var(--orange,#ff8a3d);font-weight:700;cursor:pointer;font-family:inherit;">🌍 Général</button>
                 </div>
             </div>
         </div>
@@ -448,6 +495,644 @@
         </div>
     </div>
 
-    <script src="game.js"></script>
+    <script>
+    // ============================================================
+    // APP — État global de l'application
+    // ============================================================
+    const APP = {
+        email: localStorage.getItem('student_email') || '',
+        classe: localStorage.getItem('student_classe') || '',
+        score: 0,
+        currentCompany: 0,
+        companies: [],
+        answers: [],
+        completedExercises: [],
+        exerciseStartTime: null,
+        exerciseTimes: {},
+        exerciseScores: {},
+        scoreBeforeExercise: 0,
+        globalTimerStart: null,
+        globalTimerInterval: null
+    };
+
+    // ============================================================
+    // TRACKING — Configuration (SPEC v5)
+    // ============================================================
+    const TRACKING = {
+        appName: "L'Inspecteur des Entreprises",   // ← Nom exact et constant
+        totalNiveaux: 25,                            // ← 25 entreprises = 25 niveaux
+        sessionId: null,
+        scriptUrl: "https://script.google.com/macros/s/AKfycbx9bRMVuHU2mgFLii1KcQXD3LdZahnDH1rf1cWv9RuDvQAt0l3VtLtxzmbH7MtpJWRjfA/exec"
+    };
+
+    // ============================================================
+    // DONNÉES — 25 Entreprises (5 niveaux de 5)
+    // ============================================================
+    function generateCompanies() {
+        const allCompanies = [
+            // Niveau 1 — Cas évidents
+            { name: "Boulangerie Martin", workers: 3, revenue: 200000, balance: 150000, stock: false, answer: "micro", level: 1 },
+            { name: "Coiffure Élégance", workers: 5, revenue: 350000, balance: 180000, stock: false, answer: "micro", level: 1 },
+            { name: "Garage Dupont", workers: 8, revenue: 750000, balance: 400000, stock: false, answer: "micro", level: 1 },
+            { name: "TotalEnergies", workers: 95000, revenue: 200000000000, balance: 150000000000, stock: true, answer: "ge", level: 1 },
+            { name: "Colruyt Group", workers: 33000, revenue: 10000000000, balance: 5000000000, stock: true, answer: "ge", level: 1 },
+
+            // Niveau 2 — Cas intermédiaires
+            { name: "Restaurant Le Gourmet", workers: 12, revenue: 1200000, balance: 600000, stock: false, answer: "pe", level: 2 },
+            { name: "Menuiserie Artisanale SPRL", workers: 18, revenue: 2500000, balance: 1800000, stock: false, answer: "pe", level: 2 },
+            { name: "Imprimerie Moderne", workers: 35, revenue: 5000000, balance: 3500000, stock: false, answer: "pe", level: 2 },
+            { name: "Cabinet Comptable Associés", workers: 25, revenue: 3200000, balance: 2000000, stock: false, answer: "pe", level: 2 },
+            { name: "Micro-ferme Bio Hainaut", workers: 2, revenue: 80000, balance: 120000, stock: false, answer: "micro", level: 2 },
+
+            // Niveau 3 — Cas limites
+            { name: "Tech Solutions SA", workers: 45, revenue: 10000000, balance: 5500000, stock: false, answer: "pe", level: 3 },
+            { name: "Brasserie Artisanale du Borinage", workers: 9, revenue: 850000, balance: 420000, stock: false, answer: "micro", level: 3 },
+            { name: "Transport Express Wallonie", workers: 52, revenue: 12000000, balance: 7000000, stock: false, answer: "ge", level: 3 },
+            { name: "Pharmacie Centrale", workers: 6, revenue: 2800000, balance: 900000, stock: false, answer: "pe", level: 3 },
+            { name: "Start-up InnovateTech", workers: 8, revenue: 950000, balance: 500000, stock: false, answer: "pe", level: 3 },
+
+            // Niveau 4 — Cas pièges (cotation en bourse)
+            { name: "PetiteCo Listing SA", workers: 4, revenue: 500000, balance: 300000, stock: true, answer: "ge", level: 4 },
+            { name: "Usine Métallurgique de Mons", workers: 120, revenue: 25000000, balance: 18000000, stock: false, answer: "ge", level: 4 },
+            { name: "Librairie du Parc", workers: 3, revenue: 400000, balance: 200000, stock: false, answer: "micro", level: 4 },
+            { name: "Groupe Solvay", workers: 22000, revenue: 13000000000, balance: 15000000000, stock: true, answer: "ge", level: 4 },
+            { name: "Pâtisserie Fine SPRL", workers: 11, revenue: 920000, balance: 460000, stock: false, answer: "pe", level: 4 },
+
+            // Niveau 5 — Expert
+            { name: "Consulting Partners", workers: 48, revenue: 11000000, balance: 5800000, stock: false, answer: "pe", level: 5 },
+            { name: "NanoCorp SPRL", workers: 2, revenue: 150000, balance: 90000, stock: false, answer: "micro", level: 5 },
+            { name: "EnergiePlus SA", workers: 55, revenue: 15000000, balance: 8000000, stock: false, answer: "ge", level: 5 },
+            { name: "MicroBourse SA", workers: 7, revenue: 600000, balance: 250000, stock: true, answer: "ge", level: 5 },
+            { name: "Bureau d'Architectes Réunis", workers: 30, revenue: 4500000, balance: 2800000, stock: false, answer: "pe", level: 5 }
+        ];
+        return allCompanies;
+    }
+
+    // ============================================================
+    // UTILITAIRES
+    // ============================================================
+    function formatNumber(n) {
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatEuro(n) {
+        return formatNumber(n) + ' €';
+    }
+
+    function getLevel(companyIndex) {
+        return Math.floor(companyIndex / 5) + 1;
+    }
+
+    function getLevelLabel(answer) {
+        const labels = { micro: 'Microsociété', pe: 'Petite Entreprise', ge: 'Grande Entreprise' };
+        return labels[answer] || answer;
+    }
+
+    // ============================================================
+    // LOGIQUE DE CLASSIFICATION
+    // ============================================================
+    function getCorrectAnswer(company) {
+        if (company.stock) return 'ge';
+
+        // Seuils micro : 10 travailleurs, 900.000€ CA, 450.000€ bilan
+        const microExceeded = (company.workers > 10 ? 1 : 0)
+            + (company.revenue > 900000 ? 1 : 0)
+            + (company.balance > 450000 ? 1 : 0);
+
+        // Seuils PE : 50 travailleurs, 11.250.000€ CA, 6.000.000€ bilan
+        const peExceeded = (company.workers > 50 ? 1 : 0)
+            + (company.revenue > 11250000 ? 1 : 0)
+            + (company.balance > 6000000 ? 1 : 0);
+
+        if (peExceeded >= 2) return 'ge';
+        if (microExceeded <= 1) return 'micro';
+        return 'pe';
+    }
+
+    // ============================================================
+    // DÉMARRAGE DU JEU
+    // ============================================================
+    function startGame() {
+        APP.companies = generateCompanies();
+        APP.currentCompany = 0;
+        APP.score = 0;
+        APP.answers = [];
+        APP.completedExercises = [];
+        APP.exerciseTimes = {};
+        APP.exerciseScores = {};
+        APP.scoreBeforeExercise = 0;
+
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        document.getElementById('gameScreen').classList.remove('hidden');
+        document.getElementById('resultsScreen').classList.add('hidden');
+        document.getElementById('displayEmail').textContent = APP.email;
+        document.getElementById('score').textContent = '0';
+
+        showCompany(0);
+    }
+
+    // ============================================================
+    // AFFICHAGE D'UNE ENTREPRISE
+    // ============================================================
+    function showCompany(idx) {
+        if (idx >= APP.companies.length) {
+            showResults();
+            return;
+        }
+
+        const company = APP.companies[idx];
+        APP.currentCompany = idx;
+
+        document.getElementById('companyName').textContent = company.name;
+        document.getElementById('workers').textContent = company.workers;
+        document.getElementById('revenue').textContent = formatEuro(company.revenue);
+        document.getElementById('balance').textContent = formatEuro(company.balance);
+        document.getElementById('stockMarket').textContent = company.stock ? 'OUI' : 'NON';
+        document.getElementById('stockMarket').className = 'font-bold text-xl ' + (company.stock ? 'text-red-600' : 'text-green-600');
+        document.getElementById('currentCompanyNum').textContent = idx + 1;
+        document.getElementById('currentLevel').textContent = getLevel(idx);
+        document.getElementById('progressBar').style.width = ((idx / 25) * 100) + '%';
+
+        // Jauges travailleurs
+        updateGauge('workersGauge', company.workers, 50, 10);
+        // Jauges CA
+        updateGauge('revenueGauge', company.revenue, 11250000, 900000);
+        // Jauges bilan
+        updateGauge('balanceGauge', company.balance, 6000000, 450000);
+
+        // Reset tiroirs
+        document.querySelectorAll('.tiroir').forEach(t => {
+            t.classList.remove('active', 'error');
+        });
+
+        // TRACKING : démarrer le chrono exercice si pas déjà complété (anti-doublon)
+        if (!APP.completedExercises.includes(idx)) {
+            startExerciseTimer(idx);
+        }
+    }
+
+    function updateGauge(id, value, seuilPE, seuilMicro) {
+        const gauge = document.getElementById(id);
+        const pctPE = Math.min((value / seuilPE) * 100, 100);
+        gauge.style.width = Math.max(pctPE, 10) + '%';
+        if (value > seuilPE) {
+            gauge.className = 'jauge-fill jauge-depasse';
+            gauge.textContent = '⚠️ DÉPASSE PE';
+        } else if (value > seuilMicro) {
+            gauge.className = 'jauge-fill jauge-ok';
+            gauge.textContent = '> Micro, ≤ PE';
+        } else {
+            gauge.className = 'jauge-fill jauge-ok';
+            gauge.textContent = '≤ Micro';
+        }
+    }
+
+    // ============================================================
+    // CLASSIFICATION (réponse de l'élève)
+    // ============================================================
+    function classifyCompany(playerAnswer) {
+        const idx = APP.currentCompany;
+        const company = APP.companies[idx];
+
+        // Anti-doublon (TRACKING SPEC) : ne pas re-compter un exercice déjà complété
+        if (APP.completedExercises.includes(idx)) return;
+        APP.completedExercises.push(idx);
+
+        const correctAnswer = getCorrectAnswer(company);
+        const isCorrect = playerAnswer === correctAnswer;
+        const pointsEarned = isCorrect ? 1 : 0;
+
+        APP.scoreBeforeExercise = APP.score;
+        if (isCorrect) APP.score++;
+        document.getElementById('score').textContent = APP.score;
+
+        APP.answers.push({
+            company: company,
+            playerAnswer: playerAnswer,
+            correctAnswer: correctAnswer,
+            isCorrect: isCorrect
+        });
+
+        // TRACKING : arrêter le chrono et envoyer le résultat
+        const result = stopExerciseTimer(idx);
+        if (result) {
+            const exerciseName = "Entreprise " + (idx + 1) + " — " + company.name;
+            sendResult(exerciseName, pointsEarned, 1, result.temps);
+        }
+
+        // Feedback visuel
+        showFeedback(isCorrect, company, correctAnswer, playerAnswer);
+    }
+
+    function showFeedback(isCorrect, company, correctAnswer, playerAnswer) {
+        const overlay = document.getElementById('overlay');
+        const modal = document.getElementById('feedbackModal');
+        const icon = document.getElementById('feedbackIcon');
+        const title = document.getElementById('feedbackTitle');
+        const text = document.getElementById('feedbackText');
+
+        if (isCorrect) {
+            icon.className = 'fas fa-check-circle text-8xl mb-4 text-green-500';
+            title.textContent = '✅ Correct !';
+            title.className = 'text-3xl font-bold mb-4 text-green-600';
+            text.textContent = company.name + ' est bien une ' + getLevelLabel(correctAnswer) + '.';
+        } else {
+            icon.className = 'fas fa-times-circle text-8xl mb-4 text-red-500';
+            title.textContent = '❌ Incorrect';
+            title.className = 'text-3xl font-bold mb-4 text-red-600';
+            text.textContent = company.name + ' est une ' + getLevelLabel(correctAnswer) + ', pas une ' + getLevelLabel(playerAnswer) + '.';
+        }
+
+        overlay.classList.add('show');
+        modal.classList.add('show');
+    }
+
+    function nextCompany() {
+        document.getElementById('overlay').classList.remove('show');
+        document.getElementById('feedbackModal').classList.remove('show');
+
+        const nextIdx = APP.currentCompany + 1;
+        if (nextIdx >= APP.companies.length) {
+            showResults();
+        } else {
+            showCompany(nextIdx);
+        }
+    }
+
+    // ============================================================
+    // ÉCRAN DE RÉSULTATS
+    // ============================================================
+    function showResults() {
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('resultsScreen').classList.remove('hidden');
+
+        const total = APP.companies.length;
+        const correct = APP.answers.filter(a => a.isCorrect).length;
+        const wrong = total - correct;
+        const pct = Math.round((correct / total) * 100);
+
+        document.getElementById('finalScore').textContent = correct;
+        document.getElementById('finalEmail').textContent = APP.email;
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('wrongCount').textContent = wrong;
+        document.getElementById('percentageScore').textContent = pct + '%';
+
+        // Tableau récapitulatif
+        const tbody = document.getElementById('answersTableBody');
+        tbody.innerHTML = '';
+        APP.answers.forEach((a, i) => {
+            const c = a.company;
+            const row = document.createElement('tr');
+            row.className = a.isCorrect ? 'bg-green-50' : 'bg-red-50';
+            row.innerHTML = `
+                <td class="p-3 font-semibold">${c.name}</td>
+                <td class="p-3 text-center">${c.workers}</td>
+                <td class="p-3 text-center">${formatEuro(c.revenue)}</td>
+                <td class="p-3 text-center">${formatEuro(c.balance)}</td>
+                <td class="p-3 text-center font-bold ${c.stock ? 'text-red-600' : 'text-green-600'}">${c.stock ? 'OUI' : 'NON'}</td>
+                <td class="p-3 text-center font-bold">${getLevelLabel(a.playerAnswer)}</td>
+                <td class="p-3 text-center text-2xl">${a.isCorrect ? '✅' : '❌'}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // ============================================================
+    // RECOMMENCER (TRACKING SPEC : nouvelle session)
+    // ============================================================
+    function restartGame() {
+        // ⚠️ CRUCIAL : nouvelle session (TRACKING SPEC)
+        TRACKING.sessionId = new Date().toISOString();
+
+        APP.score = 0;
+        APP.currentCompany = 0;
+        APP.answers = [];
+        APP.completedExercises = [];
+        APP.exerciseTimes = {};
+        APP.exerciseScores = {};
+        APP.scoreBeforeExercise = 0;
+        APP.globalTimerStart = Date.now();
+
+        document.getElementById('resultsScreen').classList.add('hidden');
+        document.getElementById('gameScreen').classList.remove('hidden');
+        document.getElementById('score').textContent = '0';
+        APP.companies = generateCompanies();
+        showCompany(0);
+    }
+
+    // ============================================================
+    // TRACKING — Modal Email (SPEC v5 — JSONP, pas fetch)
+    // ============================================================
+    function showEmailModal() {
+        const overlay = document.getElementById('emailOverlay');
+        overlay.style.display = 'flex';
+        const input = document.getElementById('emailInput');
+        const saved = localStorage.getItem('student_email');
+        if (saved) input.value = saved;
+        input.focus();
+        document.getElementById('emailError').textContent = '';
+    }
+
+    function validateEmail() {
+        const input = document.getElementById('emailInput');
+        const btn = document.getElementById('emailBtn');
+        const errDiv = document.getElementById('emailError');
+        const email = input.value.trim().toLowerCase();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errDiv.textContent = '⚠️ Entre une adresse email valide.';
+            input.style.borderColor = '#ff4060';
+            return;
+        }
+
+        btn.textContent = '⏳ Vérification…';
+        btn.disabled = true;
+        errDiv.textContent = '';
+        input.style.borderColor = '';
+
+        // JSONP — ⚠️ JAMAIS fetch pour les GET (SPEC v5 — Bug critique n°2)
+        const cbName = '_emailCb_' + Date.now();
+        const timeout = setTimeout(() => {
+            delete window[cbName];
+            const s = document.getElementById(cbName);
+            if (s) s.remove();
+            errDiv.textContent = '⚠️ Connexion impossible. Vérifie ta connexion internet.';
+            btn.textContent = '✅ Vérifier et commencer';
+            btn.disabled = false;
+        }, 10000);
+
+        window[cbName] = function(resp) {
+            clearTimeout(timeout);
+            delete window[cbName];
+            const s = document.getElementById(cbName);
+            if (s) s.remove();
+            btn.textContent = '✅ Vérifier et commencer';
+            btn.disabled = false;
+
+            if (resp && resp.found) {
+                const oldEmail = localStorage.getItem('student_email');
+                localStorage.setItem('student_email', email);
+                localStorage.setItem('student_classe', resp.classe || '');
+                APP.email = email;
+                APP.classe = resp.classe || '';
+
+                if (oldEmail && oldEmail !== email) {
+                    resetProgression();
+                }
+
+                TRACKING.sessionId = new Date().toISOString();
+                document.getElementById('emailOverlay').style.display = 'none';
+
+                // Afficher les infos utilisateur sur l'écran d'accueil
+                document.getElementById('welcomeEmail').textContent = APP.email;
+                document.getElementById('welcomeClasse').textContent = APP.classe;
+                document.getElementById('welcomeUserInfo').classList.remove('hidden');
+
+                startGlobalTimer();
+            } else {
+                errDiv.textContent = "⚠️ Cette adresse email n'est pas enregistrée. Vérifie l'orthographe ou demande à ton professeur de t'ajouter à la liste.";
+                input.style.borderColor = '#ff4060';
+            }
+        };
+
+        const s = document.createElement('script');
+        s.id = cbName;
+        s.src = `${TRACKING.scriptUrl}?action=check_email&email=${encodeURIComponent(email)}&callback=${cbName}`;
+        s.onerror = () => {
+            clearTimeout(timeout);
+            delete window[cbName];
+            s.remove();
+            errDiv.textContent = '⚠️ Erreur de connexion au serveur.';
+            btn.textContent = '✅ Vérifier et commencer';
+            btn.disabled = false;
+        };
+        document.body.appendChild(s);
+    }
+
+    // ============================================================
+    // TRACKING — Reset progression (changement d'email)
+    // ============================================================
+    function resetProgression() {
+        APP.score = 0;
+        APP.currentCompany = 0;
+        APP.answers = [];
+        APP.completedExercises = [];
+        APP.exerciseTimes = {};
+        APP.exerciseScores = {};
+        APP.scoreBeforeExercise = 0;
+        console.log('[TRACKING] Progression réinitialisée (nouvel email)');
+    }
+
+    // ============================================================
+    // TRACKING — Chronomètre global visible (SPEC v5)
+    // ============================================================
+    function startGlobalTimer() {
+        APP.globalTimerStart = Date.now();
+        const el = document.getElementById('globalTimer');
+        if (el) el.style.display = 'inline';
+        if (APP.globalTimerInterval) clearInterval(APP.globalTimerInterval);
+        APP.globalTimerInterval = setInterval(updateTimerDisplay, 1000);
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const el = document.getElementById('globalTimer');
+        if (!el || !APP.globalTimerStart) return;
+        const elapsed = Math.floor((Date.now() - APP.globalTimerStart) / 1000);
+        el.textContent = '⏱️ ' + String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0');
+    }
+
+    // ============================================================
+    // TRACKING — Chronomètre par exercice (invisible — SPEC v5)
+    // ============================================================
+    function startExerciseTimer(exIdx) {
+        APP.exerciseStartTime = Date.now();
+        APP.scoreBeforeExercise = APP.score || 0;
+    }
+
+    function stopExerciseTimer(exIdx) {
+        if (!APP.exerciseStartTime) return null;
+        const tempsSec = Math.round((Date.now() - APP.exerciseStartTime) / 1000);
+        APP.exerciseTimes[exIdx] = tempsSec;
+        APP.exerciseStartTime = null;
+        const deltaPoints = (APP.score || 0) - APP.scoreBeforeExercise;
+        APP.exerciseScores[exIdx] = deltaPoints;
+        return { points: deltaPoints, temps: tempsSec };
+    }
+
+    // ============================================================
+    // TRACKING — Envoi des résultats (POST — SPEC v5)
+    // ============================================================
+    function sendResult(niveau, points, pointsMax, temps) {
+        if (!APP.email) return;
+        const payload = {
+            email: APP.email,
+            classe: APP.classe,
+            app: TRACKING.appName,
+            niveau: niveau,
+            points: points,
+            pointsMax: pointsMax,
+            temps: temps,
+            totalNiveaux: TRACKING.totalNiveaux,
+            sessionId: TRACKING.sessionId
+        };
+        console.log('[TRACKING] Envoi:', payload);
+        fetch(TRACKING.scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(payload)
+        }).catch(err => console.warn('[TRACKING] Erreur:', err));
+    }
+
+    function formatTime(seconds) {
+        if (!seconds || seconds <= 0) return '—';
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return m > 0 ? m + 'm' + String(s).padStart(2, '0') + 's' : s + 's';
+    }
+
+    // ============================================================
+    // TRACKING — Modal Classement (SPEC v5 — JSONP uniquement)
+    // ============================================================
+    let currentLBTab = 'app';
+
+    function openLB(tab) {
+        document.getElementById('lbOverlay').style.display = 'block';
+        switchLBTab(tab || 'app');
+    }
+
+    function closeLB() {
+        document.getElementById('lbOverlay').style.display = 'none';
+    }
+
+    function switchLBTab(tab) {
+        currentLBTab = tab;
+        const btnApp = document.getElementById('lbTabApp');
+        const btnGlobal = document.getElementById('lbTabGlobal');
+        if (tab === 'app') {
+            btnApp.style.background = 'var(--accent,#22d68a)'; btnApp.style.color = '#0f1117';
+            btnGlobal.style.background = 'transparent'; btnGlobal.style.color = 'var(--orange,#ff8a3d)';
+        } else {
+            btnGlobal.style.background = 'var(--orange,#ff8a3d)'; btnGlobal.style.color = '#0f1117';
+            btnApp.style.background = 'transparent'; btnApp.style.color = 'var(--accent,#22d68a)';
+        }
+        fetchLeaderboard(tab);
+    }
+
+    function fetchLeaderboard(tab) {
+        const content = document.getElementById('lbContent');
+        content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2,#999);">⏳ Chargement…</div>';
+
+        const action = tab === 'app' ? 'leaderboard_app' : 'leaderboard_global';
+        const cbName = '_lbCb_' + Date.now();
+
+        const timeout = setTimeout(() => {
+            delete window[cbName]; const s = document.getElementById(cbName); if (s) s.remove();
+            content.innerHTML = '<div style="text-align:center;padding:40px;"><div style="color:#ff4060;margin-bottom:12px;">⚠️ Connexion impossible</div><button onclick="fetchLeaderboard(\'' + tab + '\')" style="padding:8px 20px;border-radius:8px;border:1px solid var(--border,#333);background:var(--bg3,#111);color:var(--text,#eee);cursor:pointer;font-family:inherit;">Réessayer</button></div>';
+        }, 10000);
+
+        window[cbName] = function(resp) {
+            clearTimeout(timeout); delete window[cbName];
+            const s = document.getElementById(cbName); if (s) s.remove();
+            // Fallback robuste (SPEC v5 — Bug critique n°1)
+            const lbData = resp && (resp.leaderboard || resp.data);
+            if (!lbData || lbData.length === 0) {
+                content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2,#999);">🏁 Aucun résultat pour le moment</div>';
+                return;
+            }
+            renderLeaderboard(lbData, tab);
+        };
+
+        // Construction URL avec filtre classe (SPEC v5 — section 7.9)
+        let url = `${TRACKING.scriptUrl}?action=${action}&callback=${cbName}&mode=last`;
+        if (tab === 'app') url += `&app=${encodeURIComponent(TRACKING.appName)}`;
+        if (APP.classe) url += `&classe=${encodeURIComponent(APP.classe)}`;
+
+        const s = document.createElement('script');
+        s.id = cbName; s.src = url;
+        s.onerror = () => {
+            clearTimeout(timeout); delete window[cbName]; s.remove();
+            content.innerHTML = '<div style="text-align:center;padding:40px;color:#ff4060;">⚠️ Erreur de connexion</div>';
+        };
+        document.body.appendChild(s);
+    }
+
+    function renderLeaderboard(data, tab) {
+        const content = document.getElementById('lbContent');
+        const myEmail = (APP.email || '').toLowerCase();
+
+        // Titre avec classe (SPEC v5 — section 7.9)
+        const classeLabel = APP.classe ? ' (' + APP.classe + ')' : '';
+        const titleText = tab === 'app'
+            ? '🏆 Classement — ' + TRACKING.appName + classeLabel
+            : '🌍 Classement général' + classeLabel;
+
+        // Classement général : trier par pourcentage (SPEC v5 — section 7.9, plus équitable)
+        if (tab === 'global' && data.length > 0) {
+            data = data.slice().sort((a, b) => {
+                const pctA = a.pct || 0;
+                const pctB = b.pct || 0;
+                if (pctB !== pctA) return pctB - pctA;
+                return (a.totalTemps || 0) - (b.totalTemps || 0);
+            });
+            data.forEach((entry, i) => { entry.rang = i + 1; });
+        }
+
+        const me = data.find(r => r.email === myEmail);
+
+        let html = '<div style="font-size:1rem;font-weight:700;color:var(--text,#eee);margin-bottom:16px;text-align:center;">' + titleText + '</div>';
+
+        // Encart personnel
+        if (me) {
+            const pct = me.pct != null ? me.pct : (me.pourcentage != null ? me.pourcentage : 0);
+            const count = tab === 'app'
+                ? (me.niveauxCompletes || me.niveaux || 0)
+                : (me.appsCompletes || me.apps || 0);
+            const total = tab === 'app'
+                ? (me.totalNiveaux || 0)
+                : (me.totalPossibleNiveaux || 0);
+            const label = tab === 'app' ? 'niveaux' : 'apps';
+            const prog = total > 0 ? count + '/' + total + ' ' + label : count + ' ' + label;
+            html += `<div style="background:rgba(34,214,138,0.08);border:1px solid rgba(34,214,138,0.3);border-radius:12px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-around;text-align:center;">
+              <div><div style="font-size:1.3rem;font-weight:800;color:var(--accent,#22d68a);">#${me.rang}</div><div style="font-size:0.7rem;color:var(--text2,#999);">RANG</div></div>
+              <div><div style="font-size:1.3rem;font-weight:800;color:var(--text,#eee);">${me.totalPoints}</div><div style="font-size:0.7rem;color:var(--text2,#999);">POINTS</div></div>
+              <div><div style="font-size:1.3rem;font-weight:800;color:${pct >= 80 ? '#22d68a' : pct >= 50 ? '#ff8a3d' : '#ff4060'};">${pct}%</div><div style="font-size:0.7rem;color:var(--text2,#999);">RÉUSSITE</div></div>
+              <div><div style="font-size:1.3rem;font-weight:800;color:var(--text2,#999);">${prog}</div><div style="font-size:0.7rem;color:var(--text2,#999);">PROGRESSION</div></div>
+            </div>`;
+        }
+
+        // Tableau
+        const medals = ['🥇', '🥈', '🥉'];
+        html += '<table style="width:100%;border-collapse:collapse;font-size:0.85rem;"><tr style="border-bottom:1px solid var(--border,#333);"><th style="text-align:left;padding:8px 4px;color:var(--text2,#999);font-size:0.72rem;">#</th><th style="text-align:left;padding:8px 4px;color:var(--text2,#999);font-size:0.72rem;">Élève</th><th style="text-align:right;padding:8px 4px;color:var(--text2,#999);font-size:0.72rem;">Pts</th><th style="text-align:right;padding:8px 4px;color:var(--text2,#999);font-size:0.72rem;">%</th><th style="text-align:right;padding:8px 4px;color:var(--text2,#999);font-size:0.72rem;">Temps</th></tr>';
+
+        data.forEach(row => {
+            const r = row.rang || 0;
+            const name = row.email.split('@')[0].split(/[._-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            const pct = row.pct != null ? row.pct : (row.pourcentage != null ? row.pourcentage : 0);
+            const temps = row.totalTemps || row.totalTime || 0;
+            const isMe = row.email === myEmail;
+            const pctC = pct >= 80 ? '#22d68a' : pct >= 50 ? '#ff8a3d' : '#ff4060';
+            let tStr = '—';
+            if (temps > 0) {
+                const m = Math.floor(temps / 60), s = temps % 60;
+                tStr = m > 0 ? m + 'm' + String(s).padStart(2, '0') + 's' : s + 's';
+            }
+            html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);background:${isMe ? 'rgba(34,214,138,0.08)' : 'transparent'};"><td style="padding:8px 4px;font-weight:700;color:var(--text,#eee);">${r <= 3 ? medals[r - 1] : r}</td><td style="padding:8px 4px;color:var(--text,#eee);${isMe ? 'font-weight:800;color:var(--accent,#22d68a);' : ''}">${name}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:var(--accent,#22d68a);">${row.totalPoints}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:${pctC};">${pct}%</td><td style="padding:8px 4px;text-align:right;color:var(--text2,#999);font-family:monospace;font-size:0.78rem;">${tStr}</td></tr>`;
+        });
+        html += '</table>';
+        content.innerHTML = html;
+    }
+
+    // ============================================================
+    // INITIALISATION — showEmailModal() TOUJOURS (SPEC v5)
+    // ============================================================
+    function init() {
+        showEmailModal(); // ← TOUJOURS, même si email en localStorage
+    }
+
+    // Lancer au chargement
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
 </html>
